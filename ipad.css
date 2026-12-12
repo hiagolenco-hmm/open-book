@@ -1,0 +1,30 @@
+/* iPad: preserva o tema e o editor, ajusta teclado, touch e multitarefa. */
+html.ipad,html.ipad body{height:100%;overflow:hidden;-webkit-text-size-adjust:100%;}
+html.ipad body{padding-top:env(safe-area-inset-top);padding-left:env(safe-area-inset-left);padding-right:env(safe-area-inset-right);}
+html.ipad #tabbar{display:flex;height:44px;padding-top:0;}
+html.ipad #app{height:calc(100dvh - 44px - env(safe-area-inset-top));}
+html.ipad #sidebar{padding-bottom:env(safe-area-inset-bottom);}
+html.ipad.mobile #sidebar{top:env(safe-area-inset-top);padding-top:0;}
+html.ipad.mobile #topbar{padding-top:0;}
+html.ipad #winctl,html.ipad #dragfill{display:none!important;}
+html.ipad #tabs{overflow-x:auto;min-width:0;}
+html.ipad .icon-btn{min-width:38px;min-height:38px;}
+html.ipad .sb-item,html.ipad .row{min-height:40px;}
+html.ipad .row .acts{display:flex;}
+html.ipad #ipadStatus{width:100%;font-size:12px;text-align:left;white-space:normal;line-height:1.2;}
+html.ipad .content,html.ipad input,html.ipad textarea{font-size:max(16px,1em);}
+html.ipad #mbar{display:none;position:fixed;left:0;right:0;bottom:var(--ipad-keyboard,0px);z-index:90;background:var(--popup);border-top:1px solid var(--border);padding:4px 8px max(4px,env(safe-area-inset-bottom));overflow:auto;white-space:nowrap;}
+html.ipad #mbar.show{display:flex;align-items:center;gap:4px;}
+html.ipad #mbar .mb{flex:0 0 auto;min-width:44px;height:44px;padding:0 9px;border-radius:8px;}
+html.ipad #mbar i{flex:0 0 1px;height:24px;background:var(--border);}
+html.ipad.mbar-on #scroll{padding-bottom:calc(58px + var(--ipad-keyboard,0px));}
+html.ipad #ftb{display:none!important;}
+html.ipad .popup{max-height:min(55dvh,420px);overflow-y:auto;max-width:calc(100vw - 16px);}
+html.ipad .pi-item{min-height:38px;}
+html.ipad #toast{bottom:calc(70px + var(--ipad-keyboard,0px));}
+html.ipad #ocrBtn{bottom:calc(70px + env(safe-area-inset-bottom));}
+html.ipad .overlay{padding:12px;}
+html.ipad .modal-box{max-height:85dvh;overflow:auto;}
+html.ipad #orgControls,html.ipad #orgPageControls,html.ipad .org-tabs{flex-wrap:wrap;}
+html.ipad.mobile #page{padding-left:22px;padding-right:22px;}
+@media (pointer:coarse){html.ipad .head-actions,html.ipad .row .acts{opacity:1;}html.ipad .imgtb{opacity:1;}html.ipad .vbox.tbshow .imgtb,html.ipad .ebox.tbshow .imgtb{pointer-events:auto;}}

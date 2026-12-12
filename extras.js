@@ -16,7 +16,7 @@ function askText(title, value, cb, opts) {
   setTimeout(() => { inp.focus(); inp.select(); }, 0);
   setTimeout(() => document.addEventListener('mousedown', function h(e) { if (!d.contains(e.target)) { close(); document.removeEventListener('mousedown', h); } if (!d.isConnected) document.removeEventListener('mousedown', h); }), 0);
 }
-const normUrl = (u) => { u = (u || '').trim(); if (!u) return ''; if (!/^[a-z][a-z0-9+.-]*:/i.test(u)) u = 'https://' + u; return /^https?:\/\//i.test(u) ? u : ''; };
+const normUrl = (u) => { u = (u || '').trim(); if (!u) return ''; if (!/^[a-z][a-z0-9+.-]*:/i.test(u)) u = 'https://' + u; try { const parsed=new URL(u); return ['http:','https:'].includes(parsed.protocol) && !parsed.username && !parsed.password ? parsed.href : ''; } catch(e) { return ''; } };
 const hostOf = (u) => { try { return new URL(u).hostname.replace(/^www\./, ''); } catch (e) { return u; } };
 
 function linkHtml(url, text, hl) { return `<a class="alink${hl ? ' hl' : ''}" href="${escA(url)}">${esc(text || url)}</a>`; }
@@ -84,8 +84,9 @@ function embedEl(b) {
   }
   const box = document.createElement('div'); box.className = 'ebox';
   box.style.width = (b.w || 100) + '%'; box.style.height = (b.h || 420) + 'px';
-  const f = document.createElement('iframe'); f.src = b.url; f.title = 'Site'; f.referrerPolicy = 'no-referrer';
-  f.allow = 'fullscreen; autoplay; encrypted-media; clipboard-write';
+  const f = document.createElement('iframe'); f.src = normUrl(b.url) || 'about:blank'; f.title = 'Site'; f.referrerPolicy = 'no-referrer';
+  f.setAttribute('sandbox', 'allow-scripts allow-forms');
+  f.allow = 'fullscreen; autoplay; encrypted-media';
   box.appendChild(f);
   const lab = document.createElement('div'); lab.className = 'eurl'; lab.textContent = hostOf(b.url); box.appendChild(lab);
   ['l', 'r'].forEach((side) => { const h = document.createElement('div'); h.className = 'rh ' + side; h.title = 'Arraste para redimensionar'; h.addEventListener('pointerdown', (e) => startResize(e, b, w, box, side)); box.appendChild(h); });

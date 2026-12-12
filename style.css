@@ -695,14 +695,44 @@ img.eico { height: 1.2em; width: auto; vertical-align: -0.22em; margin: 0 1px; u
 /* toolbar de video/embed: ancorada na borda, nunca sobre a barra lateral */
 .vbox .imgtb, .ebox .imgtb { left: 0; right: auto; transform: none; }
 .fl-r .vbox .imgtb, .fl-r .ebox .imgtb, .vwrap.al-r .imgtb, .vbox.al-r .imgtb, .ewrap.al-r .imgtb { left: auto; right: 0; }
-/* versão web/iPad */
-html.webapp, html.webapp body { overscroll-behavior: none; -webkit-tap-highlight-color: transparent; }
-html.webapp body { padding-bottom: env(safe-area-inset-bottom); }
-html.webapp #dragfill { -webkit-app-region: no-drag; }
-html.webapp .imgtb span, html.webapp .imgtb button { min-height: 34px; }
-/* iPad: altura exata da tela visível (100vh no Safari inclui a área das barras) */
-html.webapp, html.webapp body { height: 100%; overflow: hidden; }
-html.webapp body { position: fixed; inset: 0; width: 100%; padding-bottom: 0; }
-html.webapp #app { height: calc(100vh - 38px); height: calc(100dvh - 38px); }
-html.webapp.mobile #app { height: 100vh; height: 100dvh; }
-@supports (-webkit-touch-callout: none) { html.webapp body { height: -webkit-fill-available; } }
+
+::highlight(grammar) { text-decoration: underline wavy #3685df; text-decoration-thickness: 1px; text-underline-offset: 3px; }
+
+/* 2.7: busca e organização, usando as cores do tema atual */
+.search-options { padding: 8px 16px 0; font-size: 13px; color: var(--muted); }
+.search-options[hidden], #orgControls[hidden] { display: none; }
+.search-options label { display: flex; align-items: center; gap: 6px; cursor: pointer; }
+.search-count { padding: 7px 16px; color: var(--muted); font-size: 12px; border-bottom: 1px solid var(--border); overflow-wrap: anywhere; }
+.sr-body { display: flex; flex-direction: column; min-width: 0; gap: 3px; }
+.sr .sn, .sr-path { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.sr-path { font-size: 11px; color: var(--muted); }
+.org-tabs { display: flex; gap: 6px; padding: 10px 12px; }
+.org-tabs button { padding: 7px 10px; border-radius: 5px; color: var(--text); }
+.org-tabs button[aria-pressed="true"] { background: var(--hover); font-weight: 600; box-shadow: inset 0 -2px var(--accent); }
+#orgControls { display: flex; flex-wrap: wrap; gap: 6px; padding: 0 12px 10px; }
+#orgControls input, #orgControls select { border: 1px solid var(--border); background: var(--popup); color: var(--text); border-radius: 5px; padding: 7px; font: inherit; font-size: 13px; }
+#orgFilter { flex: 1; min-width: 130px; }
+#orgResults { max-height: 49vh; overflow: auto; padding: 6px; }
+.org-row { display: flex; align-items: center; gap: 8px; padding: 3px 8px; border-radius: 4px; }
+.org-row:hover { background: var(--hover); }
+.org-row input { flex: none; cursor: pointer; }
+.org-jump { display: flex; flex: 1; min-width: 0; text-align: left; flex-direction: column; gap: 3px; padding: 7px 8px; color: var(--text); overflow-wrap: anywhere; }
+.org-jump small { color: var(--muted); font-size: 12px; }
+.org-done > span { text-decoration: line-through; color: var(--muted); }
+.org-more { display: block; margin: 10px auto; }
+.organizer-target { outline: 2px solid var(--accent); outline-offset: 3px; border-radius: 4px; }
+@media (prefers-reduced-motion: reduce) { .organizer-target { transition: none; } }
+
+/* 2.7 Beta 2: páginas recentes e estatísticas */
+.org-tabs { flex-wrap: wrap; }
+#orgPageControls { display:flex; flex-wrap:wrap; gap:6px; padding:0 12px 10px; }
+#orgPageControls[hidden] { display:none; }
+#orgPageControls input, #orgPageControls select { border:1px solid var(--border); background:var(--popup); color:var(--text); border-radius:5px; padding:7px; font:inherit; font-size:13px; }
+#orgPageFilter { flex:1; min-width:130px; }
+.org-page-icon { flex:none; width:22px; text-align:center; }
+.org-tab-open { flex:none; }
+.org-stat-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(125px,1fr)); gap:8px; padding:8px; }
+.org-stat-grid > div { display:flex; flex-direction:column; gap:6px; padding:12px; border:1px solid var(--border); border-radius:6px; }
+.org-stat-grid small, .org-stat-note { color:var(--muted); font-size:12px; }
+.org-stat-grid strong { font-size:19px; overflow-wrap:anywhere; }
+.org-stat-note { margin:8px; line-height:1.5; }

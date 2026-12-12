@@ -1,0 +1,9 @@
+{
+  "packages": {
+    "hunspell-wasm": "0.3.0",
+    "dictionary-pt": "4.0.0",
+    "dictionary-en": "4.0.0"
+  },
+  "bundled": true,
+  "verified": "2026-12-08T16:34:56.415Z"
+}

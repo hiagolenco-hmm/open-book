@@ -7,7 +7,7 @@
 
 const EXPORT_FORMATS = [
   { k: 'docx', name: 'Word', ext: 'docx', desc: 'Documento .docx', ico: 'W', color: '#2b579a' },
-  { k: 'pdf', name: 'PDF', ext: 'pdf', desc: 'Pronto para imprimir', ico: 'PDF', color: '#d44c47' },
+  { k: 'pdf', name: 'Imprimir / PDF', ext: 'pdf', desc: 'HTML para imprimir pelo iPad', ico: 'PDF', color: '#d44c47' },
   { k: 'html', name: 'HTML', ext: 'html', desc: 'Página da web', ico: '&lt;/&gt;', color: '#d9730d' },
   { k: 'md', name: 'Markdown', ext: 'md', desc: 'Texto com formatação', ico: 'MD', color: '#448361' },
   { k: 'txt', name: 'Texto', ext: 'txt', desc: 'Texto simples', ico: 'TXT', color: '#787774' }
@@ -499,7 +499,7 @@ async function doExport(id, fmt, withSub) {
       else bytes = enc.encode('﻿' + pages.map(pageTxt).join('\n\n' + '-'.repeat(40) + '\n\n'));
       res = await window.api.saveFile({ name, filters: [{ name: f.name + ' (.' + f.ext + ')', extensions: [f.ext] }], bytes });
     }
-    if (res && res.ok && !res.silent) toast('Exportado: ' + (res.name || String(res.path).split(/[\\/]/).pop()), window.api.revealLabel || 'Mostrar pasta', () => window.api.reveal(res.path));
+    if (res && res.ok && !res.silent) toast('Arquivo preparado: ' + (res.name || String(res.path).split(/[\\/]/).pop()), window.api.revealLabel || 'Mostrar pasta', () => window.api.reveal(res.path));
     return res;
   } catch (e) {
     console.error(e);
