@@ -756,13 +756,25 @@ function tableEl(b) {
     t.appendChild(tr);
   });
   sc.appendChild(t); w.appendChild(sc);
-  const ac = document.createElement('button'); ac.className = 'tadd tadd-c'; ac.title = 'Adicionar coluna'; ac.innerHTML = ICO.plus;
-  ac.addEventListener('mousedown', (e) => { e.preventDefault(); tableOp(b, 'addCol', nr ? 0 : 0, nc - 1); });
-  const ar = document.createElement('button'); ar.className = 'tadd tadd-r'; ar.title = 'Adicionar linha'; ar.innerHTML = ICO.plus;
-  ar.addEventListener('mousedown', (e) => { e.preventDefault(); tableOp(b, 'addRow', nr - 1, 0); });
-  const mn = document.createElement('button'); mn.className = 'tmenu'; mn.title = 'Opções da tabela'; mn.textContent = '⋯';
-  mn.addEventListener('mousedown', (e) => { e.preventDefault(); const r = mn.getBoundingClientRect(); tableMenu(b, 0, 0, r.left, r.bottom + 4); });
-  w.appendChild(ac); w.appendChild(ar); w.appendChild(mn);
+  // Controles de borda: o menos remove a última linha/coluna, nunca a tabela inteira.
+  const control = (label, icon, action, disabled = false) => {
+    const btn = document.createElement('button'); btn.type = 'button'; btn.className = 'tadd';
+    btn.title = label; btn.setAttribute('aria-label', label); btn.innerHTML = icon; btn.disabled = disabled;
+    btn.addEventListener('mousedown', e => e.preventDefault());
+    btn.addEventListener('click', e => { e.preventDefault(); e.stopPropagation(); if (!btn.disabled) action(); });
+    return btn;
+  };
+  const minus = svgi('<path d="M3 8h10"/>', 1.5);
+  const cols = document.createElement('div'); cols.className = 'tcontrols tadd-c';
+  cols.appendChild(control('Adicionar coluna', ICO.plus, () => tableOp(b, 'addCol', 0, nc - 1)));
+  cols.appendChild(control('Remover última coluna', minus, () => tableOp(b, 'delCol', 0, nc - 1), nc <= 1));
+  const rows = document.createElement('div'); rows.className = 'tcontrols tadd-r';
+  rows.appendChild(control('Adicionar linha', ICO.plus, () => tableOp(b, 'addRow', nr - 1, 0)));
+  rows.appendChild(control('Remover última linha', minus, () => tableOp(b, 'delRow', nr - 1, 0), nr <= 1));
+  const mn = document.createElement('button'); mn.type = 'button'; mn.className = 'tmenu'; mn.title = 'Opções da tabela'; mn.setAttribute('aria-label', mn.title); mn.textContent = '⋯';
+  mn.addEventListener('mousedown', e => e.preventDefault());
+  mn.addEventListener('click', e => { e.preventDefault(); e.stopPropagation(); const r = mn.getBoundingClientRect(); tableMenu(b, 0, 0, r.left, r.bottom + 4); });
+  w.appendChild(cols); w.appendChild(rows); w.appendChild(mn);
   return w;
 }
 function focusCell(b, r, c, pos) {
@@ -772,14 +784,23 @@ function focusCell(b, r, c, pos) {
   if (pos === 'start') setCaret(el, 0); else setCaret(el, el.textContent.length);
 }
 function tableOp(b, op, r, c) {
-  snapshot();
   const nc = b.rows[0].length;
+  if (op === 'delRow' || op === 'delCol') {
+    const isRow = op === 'delRow';
+    if ((isRow ? b.rows.length : nc) <= 1) { toast('Mantenha pelo menos uma linha e uma coluna. Para apagar tudo, use Excluir tabela.'); return; }
+    if (isRow ? (r < 0 || r >= b.rows.length) : (c < 0 || c >= nc)) return;
+    const cells = isRow ? b.rows[r] : b.rows.map(row => row[c]);
+    if (cells.some(html => stripHtml(html).trim() || /<(img|video|audio|iframe|svg|a)\b/i.test(html || ''))) {
+      if (!confirm(isRow ? 'Remover esta linha e seu conteúdo?' : 'Remover esta coluna e seu conteúdo?')) return;
+    }
+  }
+  snapshot();
   if (op === 'addRow') { b.rows.splice(r + 1, 0, new Array(nc).fill('')); r++; }
   else if (op === 'addRowAbove') { b.rows.splice(r, 0, new Array(nc).fill('')); op = 'addRow'; }
   else if (op === 'addCol') { b.rows.forEach((x) => x.splice(c + 1, 0, '')); c++; }
   else if (op === 'addColLeft') { b.rows.forEach((x) => x.splice(c, 0, '')); op = 'addCol'; }
-  else if (op === 'delRow') { if (b.rows.length <= 1) { const f = removeBlock(b); renderBlocks(f.id, 'start'); return; } b.rows.splice(r, 1); r = Math.min(r, b.rows.length - 1); }
-  else if (op === 'delCol') { if (nc <= 1) { const f = removeBlock(b); renderBlocks(f.id, 'start'); return; } b.rows.forEach((x) => x.splice(c, 1)); c = Math.min(c, nc - 2); }
+  else if (op === 'delRow') { b.rows.splice(r, 1); r = Math.min(r, b.rows.length - 1); }
+  else if (op === 'delCol') { b.rows.forEach((x) => x.splice(c, 1)); c = Math.min(c, nc - 2); }
   else if (op === 'hdr') b.hdr = !b.hdr;
   renderBlocks(); save();
   focusCell(b, Math.max(0, Math.min(r, b.rows.length - 1)), Math.max(0, Math.min(c, b.rows[0].length - 1)), 'start');

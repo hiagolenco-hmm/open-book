@@ -6,7 +6,7 @@
    if(!window.isSecureContext||!('serviceWorker' in navigator)){set('Offline indisponível: abra por HTTPS');return;}
    set('Preparando modo offline…');
    try{const reg=await navigator.serviceWorker.register('./sw.js',{updateViaCache:'none'});const ready=await Promise.race([navigator.serviceWorker.ready,new Promise((_,reject)=>setTimeout(()=>reject(Error('Tempo excedido. Tente de novo.')),180000))]);
-     const cache=await caches.open('openbook-ipad-'+ready.scope+'-v280beta4pair2');if(!await cache.match(new URL('./index.html',location.href).href)||!await cache.match(new URL('./pair-reader.js',location.href).href))throw Error('Cache incompleto');
+     const cache=await caches.open('openbook-ipad-'+ready.scope+'-v280beta8tables1');if(!await cache.match(new URL('./index.html',location.href).href)||!await cache.match(new URL('./ocr/htr-pack/htr-small-fp32.onnx',location.href).href))throw Error('Cache incompleto');
      set(standalone()?'✓ Offline preparado':'✓ Preparado · instale na tela inicial');
      if(standalone()&&navigator.storage?.persist)try{await navigator.storage.persist();}catch(e){}
    }catch(e){set('Offline não preparado · toque para repetir');console.warn(e);}
