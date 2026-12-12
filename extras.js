@@ -181,18 +181,19 @@ document.addEventListener('input', (e) => {
     return { o, close, q: (s) => o.querySelector(s) };
   }
   function prepare(source, w, h) {
-    const max = 2600, min = 1400; let sc = 1;
+    const max = 3600, min = 1400; let sc = 1;
     if (Math.max(w, h) > max) sc = max / Math.max(w, h); else if (Math.max(w, h) < min) sc = Math.min(2, min / Math.max(w, h));
-    const cv = document.createElement('canvas'); cv.width = Math.round(w * sc); cv.height = Math.round(h * sc);
+    sc=Math.min(sc,Math.sqrt(6500000/(w*h)));
+    const cv = document.createElement('canvas'); cv.width = Math.max(1,Math.round(w * sc)); cv.height = Math.max(1,Math.round(h * sc));
     const x = cv.getContext('2d'); x.fillStyle = '#fff'; x.fillRect(0, 0, cv.width, cv.height); x.drawImage(source, 0, 0, cv.width, cv.height);
     return cv;
   }
   /* melhora o contraste e remove sombras (limiar adaptativo) para o modo offline */
   function enhance(cv) {
     const w = cv.width, h = cv.height, x = cv.getContext('2d'), im = x.getImageData(0, 0, w, h), d = im.data;
-    const g = new Float32Array(w * h);
+    const g = new Uint8Array(w * h);
     for (let i = 0, j = 0; i < d.length; i += 4, j++) g[j] = 0.299 * d[i] + 0.587 * d[i + 1] + 0.114 * d[i + 2];
-    const ii = new Float64Array((w + 1) * (h + 1));
+    const ii = new Uint32Array((w + 1) * (h + 1));
     for (let y = 0; y < h; y++) { let row = 0; for (let xx = 0; xx < w; xx++) { row += g[y * w + xx]; ii[(y + 1) * (w + 1) + xx + 1] = ii[y * (w + 1) + xx + 1] + row; } }
     const r = Math.max(15, Math.round(Math.min(w, h) / 20));
     for (let y = 0; y < h; y++) {
@@ -206,33 +207,62 @@ document.addEventListener('input', (e) => {
     }
     x.putImageData(im, 0, 0); return cv;
   }
+  // Preview and non-destructive preprocessing before OCR.
   function runOcr(cv, onDone) {
-    runOffline(cv, onDone);
+    const m = modal(`<h3>Preparar documento</h3><canvas class="ocr-preview"></canvas><div class="ocr-settings"><label>Tipo de texto <select class="ocr-engine"><option value="print">Impresso (Tesseract)</option><option value="hand">Manuscrito (experimental)</option></select></label><label>Imagem <select class="ocr-mode"><option value="gray">Cinza + contraste</option><option value="original">Original</option><option value="binary">Preto e branco (sombras)</option></select></label><label>Idioma <select class="ocr-lang"><option value="por">Português</option><option value="eng">Inglês</option><option value="por+eng">Português + inglês</option></select></label><label>Leitura <select class="ocr-layout"><option value="3">Página inteira / colunas</option><option value="6">Bloco de texto</option><option value="11">Texto disperso</option><option value="7">Uma linha</option></select></label><label>Contraste <input class="ocr-contrast" type="range" min="0.7" max="2.2" value="1.2" step="0.1"></label><label>Recorte superior <input class="crop-t" type="range" min="0" max="40" value="0"></label><label>Recorte inferior <input class="crop-b" type="range" min="0" max="40" value="0"></label><label>Recorte esquerdo <input class="crop-l" type="range" min="0" max="40" value="0"></label><label>Recorte direito <input class="crop-r" type="range" min="0" max="40" value="0"></label></div><div class="ocr-note">Manuscritos: escolha o modo experimental. Motor local incluído. Use uma linha ou um bloco de uma coluna, com boa iluminação. Revise a transcrição. No iPad, Texto ao Vivo permanece como alternativa.</div><div class="ocr-actions sync-wrap"><button class="rotate">Girar 90°</button><button class="paste">Colar texto reconhecido</button><button class="no">Cancelar</button><button class="pri ok">Transcrever</button></div>`);
+    const preview=m.q('.ocr-preview');let angle=0,timer=0,closed=false;
+    const close=()=>{closed=true;clearTimeout(timer);m.close();};
+    function adjusted(max) {
+      const rotated=document.createElement('canvas'),flip=angle%180!==0;rotated.width=flip?cv.height:cv.width;rotated.height=flip?cv.width:cv.height;
+      const r=rotated.getContext('2d');r.translate(rotated.width/2,rotated.height/2);r.rotate(angle*Math.PI/180);r.drawImage(cv,-cv.width/2,-cv.height/2);
+      const val=k=>Number(m.q('.crop-'+k).value)/100;const w=rotated.width,h=rotated.height,x=Math.round(w*val('l')),y=Math.round(h*val('t')),cw=Math.max(1,w-x-Math.round(w*val('r'))),ch=Math.max(1,h-y-Math.round(h*val('b'))),scale=Math.min(1,max/Math.max(cw,ch));
+      const out=document.createElement('canvas');out.width=Math.max(1,Math.round(cw*scale));out.height=Math.max(1,Math.round(ch*scale));const c=out.getContext('2d');c.fillStyle='#fff';c.fillRect(0,0,out.width,out.height);c.drawImage(rotated,x,y,cw,ch,0,0,out.width,out.height);rotated.width=rotated.height=1;
+      if(m.q('.ocr-mode').value==='binary')return enhance(out);
+      if(m.q('.ocr-mode').value==='gray'){const im=c.getImageData(0,0,out.width,out.height),d=im.data,contrast=Number(m.q('.ocr-contrast').value);for(let i=0;i<d.length;i+=4){const v=Math.max(0,Math.min(255,(.299*d[i]+.587*d[i+1]+.114*d[i+2]-128)*contrast+128));d[i]=d[i+1]=d[i+2]=v;}c.putImageData(im,0,0);}
+      return out;
+    }
+    function redraw(){if(closed)return;const img=adjusted(850);preview.width=img.width;preview.height=img.height;preview.getContext('2d').drawImage(img,0,0);}
+    m.q('.ocr-engine').onchange=()=>{const hand=m.q('.ocr-engine').value==='hand';m.q('.ocr-lang').disabled=hand;m.q('.ocr-layout').value=hand?'6':'3';for(const opt of m.q('.ocr-layout').options)opt.disabled=hand&&!['6','7'].includes(opt.value);if(hand)m.q('.ocr-mode').value='original';redraw();};
+    m.q('.ocr-settings').oninput=()=>{clearTimeout(timer);timer=setTimeout(redraw,100);};m.q('.rotate').onclick=()=>{angle=(angle+90)%360;redraw();};m.q('.no').onclick=close;
+    m.q('.paste').onclick=()=>{close();onDone('');};
+    m.q('.ok').onclick=()=>{try{const img=adjusted(3600),langs=m.q('.ocr-lang').value.split('+'),psm=Number(m.q('.ocr-layout').value),hand=m.q('.ocr-engine').value==='hand';close();if(hand)runHandwriting(img,onDone,psm===7);else runOffline(img,onDone,langs,psm);}catch(e){toast('Não foi possível preparar a imagem: '+e.message);}};
+    redraw();
   }
-  function runOffline(cv, onDone) {
-    cv = enhance(cv);
+  function runHandwriting(cv,onDone,single) {
+    const m=modal('<h3>Reconhecendo manuscrito…</h3><div class="ocr-status">Separando linhas…</div><div class="ocr-bar"><i></i></div><div class="ocr-actions"><button class="no">Cancelar</button></div>');
+    let w,timer,dead=false;function end(){if(dead)return false;dead=true;clearTimeout(timer);if(w)w.terminate();m.close();return true;}
+    const fail=e=>{if(end())toast('Manuscrito: '+e);};m.q('.no').onclick=end;
+    setTimeout(()=>{if(dead)return;try{
+      const data=cv.getContext('2d').getImageData(0,0,cv.width,cv.height).data;
+      const bands=OpenBookHTR.lines(data,cv.width,cv.height,single);const lines=[],transfer=[];let pixels=0;
+      for(const b of bands){let left=b.w,right=-1;for(let y=b.y;y<b.y+b.h;y++){if(y<0||y>=cv.height)continue;let n=0,l=b.w,r=-1;for(let x=0;x<b.w;x++){const k=(y*cv.width+b.x+x)*4;if(data[k+3]>100&&.299*data[k]+.587*data[k+1]+.114*data[k+2]<155){n++;l=Math.min(l,x);r=x;}}if(n<b.w*.72&&r>=0){left=Math.min(left,l);right=Math.max(right,r);}}if(right>=left){const pad=Math.max(4,Math.round(b.h*.15)),x=Math.max(0,left-pad),end=Math.min(b.w,right+pad+1);b.x+=x;b.w=end-x;}const scaled=Math.max(1,Math.round(96*b.w/b.h));if(scaled>4064)throw Error('Linha muito larga. Recorte um trecho menor.');pixels+=(scaled+32)*96;if(pixels>8000000)throw Error('Documento muito grande. Recorte um trecho menor.');const c=document.createElement('canvas');c.width=scaled+32;c.height=96;const ctx=c.getContext('2d');ctx.fillStyle='#fff';ctx.fillRect(0,0,c.width,96);ctx.drawImage(cv,b.x,b.y,b.w,b.h,16,0,scaled,96);const buf=ctx.getImageData(0,0,c.width,96).data.buffer;lines.push({w:c.width,data:buf});transfer.push(buf);}
+      w=new Worker('ocr/htr-worker.js');w.onerror=e=>fail(e.message||'Falha ao iniciar o motor HTR');w.onmessageerror=()=>fail('Resposta inválida');timer=setTimeout(()=>fail('Tempo excedido. Tente uma linha ou um trecho menor.'),300000);
+      w.onmessage=e=>{if(dead)return;const d=e.data;if(d.type==='status')m.q('.ocr-status').textContent=d.text;else if(d.type==='progress')m.q('.ocr-bar i').style.width=Math.round(d.value*100)+'%';else if(d.type==='error')fail(d.text);else if(d.type==='done'&&end())onDone(d.text||'',null);};w.postMessage({op:'recognize',lines},transfer);
+    }catch(e){fail(e.message);}},0);
+  }
+  function runOffline(cv, onDone, langs, psm) {
     const m = modal('<h3>Transcrevendo…</h3><div class="ocr-status">Preparando…</div><div class="ocr-bar"><i></i></div><div class="ocr-actions"><button class="no">Cancelar</button></div>');
-    const w = worker(); let dead = false;
-    m.q('.no').onclick = () => { dead = true; w.terminate(); ow = null; m.close(); };
-    w.onmessage = (e) => {
-      if (dead) return; const d = e.data;
-      if (d.type === 'status') m.q('.ocr-status').textContent = d.text;
-      else if (d.type === 'progress') m.q('.ocr-bar i').style.width = Math.round(d.value * 100) + '%';
-      else if (d.type === 'error') { m.close(); toast('Erro na transcrição: ' + d.text); releaseSoon(); }
-      else if (d.type === 'done') { m.close(); releaseSoon(); onDone(d.text || ''); }
-    };
-    cv.toBlob(async (blob) => { const buf = await blob.arrayBuffer(); w.postMessage({ op: 'recognize', bytes: buf, langs: ['por', 'eng'], psm: 6 }, [buf]); }, 'image/png');
+    let w,dead=false,timer;function end(kill){if(dead)return false;dead=true;clearTimeout(timer);if(w){w.onmessage=w.onerror=w.onmessageerror=null;if(kill){w.terminate();if(ow===w)ow=null;}else releaseSoon();}m.close();return true;}
+    const fail=t=>{if(end(true))toast('Erro na transcrição: '+t);};
+    m.q('.no').onclick=()=>end(true);
+    try{w=worker();w.onerror=e=>fail(e.message||'Falha no motor OCR');w.onmessageerror=()=>fail('Resposta inválida');timer=setTimeout(()=>fail('Tempo excedido. Tente recortar a imagem ou usar um idioma.'),180000);
+    w.onmessage=e=>{if(dead)return;const d=e.data;if(d.type==='status')m.q('.ocr-status').textContent=d.text;else if(d.type==='progress')m.q('.ocr-bar i').style.width=Math.round(d.value*100)+'%';else if(d.type==='error')fail(d.text);else if(d.type==='done'){if(end(false))onDone(d.text||'',d.conf);}};
+    cv.toBlob(async blob=>{try{if(dead)return;if(!blob)throw Error('Imagem inválida');const buf=await blob.arrayBuffer();if(!dead)w.postMessage({op:'recognize',bytes:buf,langs,psm},[buf]);}catch(e){fail(e.message);}},'image/png');
+    }catch(e){fail(e.message);}
   }
-  function review(text) {
-    const m = modal('<h3>Texto reconhecido</h3><textarea class="ocr-text" spellcheck="false"></textarea><div class="ocr-note">Confira e corrija se precisar. O texto será inserido no fim da página atual.</div><div class="ocr-actions"><button class="cp">Copiar</button><button class="no">Cancelar</button><button class="pri ok">Inserir na página</button></div>');
+  function review(text, confidence, target) {
+    if(!S)return;target=target||S.current;
+    const m = modal('<h3>Texto reconhecido</h3><textarea class="ocr-text" spellcheck="false"></textarea><div class="ocr-note">Confira, corrija ou cole o texto reconhecido em outro aplicativo. O texto será inserido no fim da página de origem.</div><label class="ocr-note"><input class="ocr-lines" type="checkbox"> Preservar cada linha</label><div class="ocr-actions sync-wrap"><button class="cp">Copiar</button><button class="paste">Colar</button><button class="no">Cancelar</button><button class="pri ok">Inserir na página</button></div>');
     const ta = m.q('.ocr-text'); ta.value = text.replace(/\n{3,}/g, '\n\n').trim();
-    if (!ta.value) m.q('.ocr-note').textContent = 'Nenhum texto foi encontrado na imagem. Tente uma foto mais nítida e bem iluminada.';
+    if (!ta.value) m.q('.ocr-note').textContent = 'Cole o texto reconhecido pelo Texto ao Vivo ou tente outra foto.'; else if(Number.isFinite(confidence)) m.q('.ocr-note').textContent += ' Confiança estimada do OCR: '+confidence+'%. Revise o resultado.';
     m.q('.no').onclick = m.close;
-    m.q('.cp').onclick = () => { try { navigator.clipboard.writeText(ta.value); toast('Texto copiado'); } catch (e) { ta.select(); document.execCommand('copy'); } };
+    m.q('.cp').onclick = async () => { try { await navigator.clipboard.writeText(ta.value); toast('Texto copiado'); } catch (e) { ta.select(); if(document.execCommand('copy'))toast('Texto copiado'); } };
+    m.q('.paste').onclick=async()=>{try{const t=await navigator.clipboard.readText();ta.setRangeText(t,ta.selectionStart,ta.selectionEnd,'end');}catch(e){ta.focus();toast('Toque e segure no campo para colar.');}};
     m.q('.ok').onclick = () => {
-      const paras = ta.value.split(/\n\s*\n/).map((p) => p.replace(/\n/g, ' ').trim()).filter(Boolean);
-      m.close(); if (!paras.length) return;
-      const pg = P(S.current); snapshot();
+      const paras = ta.value.split(m.q('.ocr-lines').checked?/\n/:/\n\s*\n/).map((p) => p.replace(/\n/g, ' ').trim()).filter(Boolean);
+      if (!paras.length) {m.close();return;}
+      if(S.current!==target||!P(target)||inTrash(P(target))){toast('Volte à página de origem e tente novamente.');return;}
+      m.close();const pg = P(target); snapshot();
       const last = pg.blocks[pg.blocks.length - 1];
       if (last && last.type === 'text' && !stripHtml(last.html).trim()) pg.blocks.pop();
       let lastId = null;
@@ -243,19 +273,21 @@ document.addEventListener('input', (e) => {
     ta.focus();
   }
   function fromFile(f) {
+    if(!S)return;const target=S.current;
     const url = URL.createObjectURL(f), img = new Image();
-    img.onload = () => { const cv = prepare(img, img.naturalWidth, img.naturalHeight); URL.revokeObjectURL(url); runOcr(cv, review); };
-    img.onerror = () => toast('Não foi possível abrir a imagem');
+    img.onload = () => { const cv = prepare(img, img.naturalWidth, img.naturalHeight); URL.revokeObjectURL(url); runOcr(cv, (text,conf)=>review(text,conf,target)); };
+    img.onerror = () => {URL.revokeObjectURL(url);toast('Não foi possível abrir a imagem');};
     img.src = url;
   }
   async function camera() {
+    if(!S)return;const target=S.current;
     if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) { toast('Câmera indisponível neste computador'); return; }
     const m = modal('<h3>Câmera</h3><video class="ocr-video" autoplay playsinline muted></video><select class="ocr-dev" style="display:none"></select><div class="ocr-actions"><button class="no">Cancelar</button><button class="pri ok">Capturar</button></div>');
     const v = m.q('video'), sel = m.q('.ocr-dev'); let stream = null;
     const stop = () => { if (stream) stream.getTracks().forEach((t) => t.stop()); stream = null; };
     const start = async (id) => {
       stop();
-      try { stream = await navigator.mediaDevices.getUserMedia({ video: id ? { deviceId: { exact: id }, width: { ideal: 1920 } } : { width: { ideal: 1920 } } }); v.srcObject = stream; }
+      try { stream = await navigator.mediaDevices.getUserMedia({ video: id ? { deviceId: { exact: id }, width: { ideal: 1920 } } : { facingMode: { ideal:'environment' },width: { ideal: 2560 },height:{ideal:1920} } }); if(!m.o.isConnected){stop();return;} v.srcObject = stream; }
       catch (e) { m.close(); toast('Não foi possível acessar a câmera (' + (e.name || 'erro') + ')'); return; }
       const devs = (await navigator.mediaDevices.enumerateDevices()).filter((d) => d.kind === 'videoinput');
       if (devs.length > 1) { sel.style.display = ''; sel.innerHTML = devs.map((d, i) => `<option value="${d.deviceId}">${esc(d.label || 'Câmera ' + (i + 1))}</option>`).join(''); const cur = stream.getVideoTracks()[0].getSettings().deviceId; if (cur) sel.value = cur; }
@@ -264,16 +296,18 @@ document.addEventListener('input', (e) => {
     m.q('.no').onclick = () => { stop(); m.close(); };
     m.q('.ok').onclick = () => {
       if (!v.videoWidth) return;
-      const cv = prepare(v, v.videoWidth, v.videoHeight); stop(); m.close(); runOcr(cv, review);
+      const cv = prepare(v, v.videoWidth, v.videoHeight); stop(); m.close(); runOcr(cv, (text,conf)=>review(text,conf,target));
     };
     start();
   }
   function init() {
     const b = document.createElement('button'); b.id = 'ocrBtn'; b.title = 'Transcrever imagem em texto'; b.innerHTML = CAM; document.body.appendChild(b);
-    b.onclick = () => { const r = b.getBoundingClientRect(); openMenu(r.left - 150, r.top - 96, [
+    b.onclick = () => { if(!S)return;const r = b.getBoundingClientRect(); openMenu(r.left - 150, r.top - 96, [
       { header: 'Transcrever para texto' },
-      { label: '📷  Câmera', fn: camera },
+      { label: '📷  Fotografar documento', fn: () => { const f=document.createElement('input');f.type='file';f.accept='image/*';f.setAttribute('capture','environment');f.onchange=()=>{if(f.files[0])fromFile(f.files[0]);};f.click(); } },
+      { label: 'Câmera ao vivo', fn: camera },
       { label: '🖼  Enviar imagem', fn: () => pickImageFiles(false, fromFile) },
+      { label: 'Colar texto reconhecido (Texto ao Vivo)', fn: () => review('') },
     ]); };
   }
   window.ocrFromFile = fromFile; window.ocrReview = review; window.ocrRun = runOcr;

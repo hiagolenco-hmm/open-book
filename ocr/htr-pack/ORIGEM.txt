@@ -1,0 +1,3 @@
+Modelo: https://huggingface.co/Magn1mf/pp-ocrv6-small-htr-onnx (Apache 2.0), Benjamin Kiessling / ALMAnaCH / Inria, conversão Epryx.
+ONNX Runtime Web 1.17.3: https://github.com/microsoft/onnxruntime/tree/v1.17.3 (MIT).
+Avisos de terceiros do runtime: https://github.com/microsoft/onnxruntime/blob/v1.17.3/ThirdPartyNotices.txt (arquivo não incluído no npm enviado; revisar e incluir antes de redistribuição pública).

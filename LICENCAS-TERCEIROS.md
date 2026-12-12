@@ -26,3 +26,6 @@ No ZIP fonte, os mesmos caminhos começam em `app/`. Os pacotes preservam metada
 | Dados de emojis | renderer/emoji-data.js | Confirmar procedência e licença. |
 
 Os arquivos legados foram herdados do projeto e o ZIP original não traz informações suficientes para confirmar todos esses itens. Não atribuí licenças presumidas a eles. Antes da publicação, recuperar as fontes utilizadas para gerar essas bases, guardar os avisos e textos integrais exigidos e selecionar uma licença para o código autoral. O runtime antigo também representa um risco de segurança independente da licença.
+
+## HTR (2.8.0 Beta 2)
+Modelo PP-OCRv6 Small HTR ONNX — Apache-2.0; ONNX Runtime Web 1.17.3 — MIT. Licenças, origem e hashes em `ocr/htr-pack/`. Antes de publicar, conferir e incluir os avisos de terceiros do runtime, ausentes no pacote npm recebido, além das pendências anteriores.

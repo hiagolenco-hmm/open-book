@@ -1,16 +1,33 @@
-OpenBook para iPad 2.7.0 Beta 3 - pacote para GitHub Pages
+OpenBook para iPad 2.8.0 Beta 2 — GitHub Pages
 
-Antes de publicar: confira LICENCAS-TERCEIROS.md; ainda existem bases com procedencia/licencas pendentes. GitHub Pages normalmente e publico. Nao envie suas notas ou backups ao repositorio.
+Exporte um backup no iPad. Substitua os arquivos no mesmo repositório GitHub Pages (mantenha .git e configurações existentes, inclusive CNAME se houver), faça Commit e Push. Abra o aplicativo instalado com internet e verifique OpenBook iPad 2.8.0 · Beta 2 e Offline preparado. Feche e reabra se necessário. Não desinstale o aplicativo nem limpe o armazenamento. A correção da barra de abas opaca da 2.7.0 Beta 3 foi mantida.
 
-1. Exporte um backup da versao anterior no iPad e guarde em Arquivos.
-2. Extraia o ZIP. O index.html, sw.js, manifest.webmanifest e .nojekyll devem ficar na pasta publicada pelo Pages (raiz ou docs). Preserve as subpastas.
-3. Use o mesmo endereco HTTPS de antes. Em Settings > Pages, mantenha a branch e pasta publicadas. .nojekyll desativa o processamento Jekyll.
-4. Abra pelo icone existente e confirme Offline preparado. Caso a nova versao nao apareca, feche e reabra conectado. Nao apague os dados do site ou o app.
-5. Se as notas nao aparecerem, importe o backup pelo menu Backup. O novo adaptador utiliza IndexedDB openbook-ipad-v1; o formato da antiga PWA nao foi analisado.
-6. Depois de carregar, desligue o Wi-Fi e teste reabertura, escrita e consultas.
+OPENBOOK 2.8.0 BETA 2 — SINCRONIZAÇÃO E OCR
 
-Este pacote contem apenas os arquivos web da Beta 3, sem servidor local ou BAT. Nao foi publicado ou testado em GitHub Pages nem em um iPad real.
+Versão de teste: faça backup externo antes de atualizar. A estrutura das notas e a base de dados existentes foram mantidas.
 
-Beta 2: margem superior reforcada no modo instalado, altura flexivel do editor, numero da versao na barra lateral e cache b2. Feche e reabra o aplicativo conectado apos a publicacao. Nenhuma mudanca no banco de notas.
+SINCRONIZAÇÃO LOCAL (experimental)
+1. Abra Sincronização nos dois aparelhos na mesma rede local, com as duas versões 2.8.0 Beta 2.
+2. No Windows, clique em Criar convite. Salve o arquivo OpenBook-convite.json. Transfira apenas esse arquivo ao iPad (por exemplo, uma pasta SMB compartilhada de sua rede, acessível em Arquivos > Conectar ao servidor), ou copie e cole o código integral por um meio de confiança.
+3. No iPad, clique em Abrir código, selecione o convite e toque em Responder convite. Salve OpenBook-resposta.json e transfira ao Windows.
+4. No Windows, Abra código e selecione a resposta. Clique em Aceitar resposta. Aguarde a indicação de conectado. Mantenha as duas telas abertas; redes de convidados, bloqueios de firewall e diferenças entre Safari e Electron podem impedir a conexão direta.
+5. Em cada aparelho, clique em Enviar páginas. Leia a confirmação de quantidade. No outro aparelho, revise o título e prévia e escolha Adicionar, Guardar cópia, Substituir texto local (quando oferecido) ou Ignorar; clique em Aplicar seleção recebida. A opção padrão preserva versões conflitantes. Não publique os arquivos de pareamento ou os backups no GitHub.
 
-Beta 3: barra de abas fixa e opaca, sem margem artificial de 48px. Cache b3. O efeito de blur e controlado pelo iPadOS; a cor solida e uma tentativa de contornar o problema, nao uma garantia. Nao remova o app nem limpe dados. Se persistir, teste Ajustes > Acessibilidade > Tela e Tamanho do Texto > Reduzir Transparencia (afeta o sistema inteiro).
+O envio usa WebRTC com iceServers vazio; não utiliza STUN/TURN externo nem servidor de sinalização. Os códigos são trocados manualmente. Use apenas códigos do seu próprio dispositivo, em rede confiável. A conexão é criptografada pelo WebRTC, mas não há autenticação por conta. Não foi testada entre Windows e iPad físicos. A transferência inclui apenas páginas elegíveis de texto e tabelas, sem filhos, com formatação simples. Cores, links, imagens, vídeos, modelos, histórico, exclusões e organização de subpáginas não são sincronizados. Novas páginas chegam à raiz. Limite de 4 MiB por envio; páginas incompatíveis são ignoradas. Cópias de conflito não são enviadas automaticamente. Não há fusão por bloco nem sincronização em segundo plano. A transferência é revisada e aplicada separadamente em cada aparelho. O backup pré-aplicação fica no armazenamento local (Windows: notas-antes-restauracao-*.json; iPad: checkpoint IndexedDB). Exporte backups externos regularmente.
+
+OCR OFFLINE
+Abra o botão de câmera e escolha uma foto ou câmera. No iPad, Fotografar documento usa o seletor de câmera do sistema quando disponível. Antes de transcrever, recorte, gire, ajuste o contraste, escolha Original/Cinza/Preto e branco e o idioma Português/Inglês/Ambos. Página inteira/colunas, bloco, texto disperso ou linha única. O resultado pode ser revisto, copiado ou inserido preservando linhas. O Tesseract local continua voltado para textos impressos, o modo Manuscrito (experimental) usa o novo HTR local. Em iPads compatíveis, use Texto ao Vivo em Fotos, copie o texto e use Colar texto reconhecido no OpenBook. O reconhecimento depende do sistema, idioma e legibilidade. Nenhuma imagem é enviada pelo OCR do OpenBook.
+
+TESTES
+190 testes anteriores passaram; 17 testes adicionais de validação e integração lógica de páginas passaram. OCR real WebAssembly, em Node/Linux: quatro leituras do mesmo documento impresso, com troca de idiomas. A saída em português foi exata (3 frases). O navegador bloqueou a execução da interface por política do ambiente. Não foi possível testar o pareamento real, a câmera, o layout iPadOS ou Windows 7-11. Veja ALTERACOES-2.8.0-BETA2.md para os testes de HTR e limitações.
+
+# OpenBook 2.8.0 Beta 2 — manuscritos
+
+- Reconhecimento local com PP-OCRv6 Small HTR + ONNX Runtime Web 1.17.3, sem API ou CDN. Modelo, codec e WASM incluídos.
+- Câmera / Escanear documento → Tipo de texto → Manuscrito (experimental). Escolha bloco de uma coluna ou uma linha. Use Original ou Cinza, recorte e gire conforme necessário. Revise o resultado e insira na página.
+- Modelo é multilíngue; o seletor de idioma fica desativado no modo manuscrito. Tesseract permanece para impressos.
+- Segmentação simples de linhas, não um detector de layout: sombras, linhas inclinadas, colunas, pautas e escrita muito irregular podem falhar.
+- Sincronização e banco de notas da Beta 1 preservados. No iPad os arquivos do motor também estão na lista offline; aguarde Offline preparado antes de testar no modo avião.
+- Windows: use opção 2 do montador com a Beta 1; não precisa baixar dependências. Copie User data somente com os dois programas fechados e após backup.
+- Teste real em Node/Linux com o worker e WebAssembly fornecidos (ambiente de navegador simulado, arquivos locais). Três linhas geradas com fontes, inclusive cursiva; não são fotos de caligrafia. Confusões de acentos observadas. Interface, câmera e dispositivos físicos não testados.
+- Avisos de terceiros do ONNX Runtime precisam ser obtidos e incluídos antes da redistribuição pública; veja o documento de licenças.
