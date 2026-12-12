@@ -1,6 +1,7 @@
 /* Adaptador para Safari/PWA: dados em IndexedDB, sem servidor de notas. */
 (function(){'use strict';
  document.documentElement.classList.add('ipad');
+ if(navigator.standalone===true||matchMedia('(display-mode: standalone)').matches)document.documentElement.classList.add('ipad-standalone');
  const DB='openbook-ipad-v1'; let dbPromise, revision=0, loaded=false, currentImages={}, worker, seq=0;
  const pending=new Map(), urls=new Map(), exports=new Map();
  const openDB=()=>dbPromise||(dbPromise=new Promise((resolve,reject)=>{
