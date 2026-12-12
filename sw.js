@@ -1,5 +1,5 @@
 const PREFIX="openbook-ipad-"+self.registration.scope+"-";
-const CACHE=PREFIX+"b2";
+const CACHE=PREFIX+"b3";
 const FILES=["app.js", "dict_en.js", "dict_pt.js", "emoji-data.js", "export.js", "extras.js", "grammar.js", "hunspell-pack/dictionary-en/index.aff", "hunspell-pack/dictionary-en/index.dic", "hunspell-pack/dictionary-pt/index.aff", "hunspell-pack/dictionary-pt/index.dic", "hunspell-pack/hunspell-wasm/dist/Hunspell.js", "hunspell-pack/hunspell-wasm/dist/TypedArray.js", "hunspell-pack/hunspell-wasm/dist/Utf8.js", "hunspell-pack/hunspell-wasm/dist/Utilities.js", "hunspell-pack/hunspell-wasm/dist/WasmMemoryManager.js", "hunspell-pack/hunspell-wasm/wasm/hunspell.js", "hunspell-pack/hunspell-wasm/wasm/hunspell.wasm", "icon-180.png", "icon-192.png", "icon-512.png", "icon.png", "index.html", "ipad-bridge.js", "ipad-hunspell-core.js", "ipad-hunspell-worker.js", "ipad-ui.js", "ipad.css", "language-extra.js", "lex-worker.js", "lex_da.js", "lex_tr.js", "lex_wn.js", "manifest.webmanifest", "ocr/eng.traineddata", "ocr/ocr-worker.js", "ocr/por.traineddata", "ocr/tesseract-core-lstm.wasm.js", "ocr/tesseract-core-simd-lstm.wasm.js", "organizer.js", "spell-words.js", "spell-worker.js", "spell.js", "state-validation.js", "style.css"];
 const urls=FILES.map(x=>new URL(x,self.registration.scope).href);
 const allowed=new Set(urls);

@@ -1,12 +1,16 @@
 /* iPad: preserva o tema e o editor, ajusta teclado, touch e multitarefa. */
 html.ipad,html.ipad body{height:100%;overflow:hidden;-webkit-text-size-adjust:100%;}
-/* No modo instalado, a barra translúcida do sistema pode ultrapassar o inset informado. */
+/* Usa apenas a área segura real, sem margem artificial. */
 html.ipad{--ob-safe-top:env(safe-area-inset-top,0px);--ob-safe-bottom:env(safe-area-inset-bottom,0px);--ob-safe-left:env(safe-area-inset-left,0px);--ob-safe-right:env(safe-area-inset-right,0px);}
-html.ipad.ipad-standalone{--ob-safe-top:max(48px,calc(env(safe-area-inset-top,0px) + 8px));}
-@media (display-mode:standalone){html.ipad{--ob-safe-top:max(48px,calc(env(safe-area-inset-top,0px) + 8px));}}
 html.ipad body{display:flex;flex-direction:column;height:100%;height:100dvh;padding:var(--ob-safe-top) var(--ob-safe-right) var(--ob-safe-bottom) var(--ob-safe-left);}
 html.ipad #tabbar{display:flex;height:44px;flex:0 0 44px;padding-top:0;}
 html.ipad #app{flex:1 1 0;min-height:0;height:auto;}
+/* No modo instalado, a barra fixa e opaca oferece ao WebKit uma cor sólida
+   para a extensão da barra de status. A altura reservada é exatamente a
+   altura das abas mais o inset do sistema, sem somar uma segunda margem. */
+html.ipad.ipad-standalone body{padding-top:calc(var(--ob-safe-top) + 44px);}
+html.ipad.ipad-standalone #tabbar{position:fixed;top:0;left:0;right:0;width:100%;height:calc(var(--ob-safe-top) + 44px);padding:var(--ob-safe-top) var(--ob-safe-right) 0 calc(8px + var(--ob-safe-left));background-color:var(--titlebar,var(--sidebar));background-image:none;-webkit-backdrop-filter:none;backdrop-filter:none;}
+
 html.ipad #sidebar{padding-bottom:0;}
 html.ipad.mobile #sidebar{top:var(--ob-safe-top);bottom:var(--ob-safe-bottom);left:var(--ob-safe-left);padding-top:0;}
 html.ipad.mobile #sbBackdrop{top:var(--ob-safe-top);bottom:var(--ob-safe-bottom);}
