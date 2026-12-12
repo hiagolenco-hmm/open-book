@@ -1,3 +1,30 @@
+OpenBook para iPad 2.8.0 Beta 4 — GitHub Pages
+
+Faça backup. Substitua os arquivos no mesmo repositório, faça Commit e Push. Abra com internet e confirme Beta 4 e Offline preparado. Não desinstale.
+
+# OpenBook 2.8.0 Beta 4 — leitor QR offline
+
+- jsQR 1.4.0 (Apache-2.0) incluído localmente nas duas edições. Nenhum CDN ou download durante uso. A licença está em pair-reader-LICENSE.txt, ao lado do leitor.
+- Abra Sincronização nos dois aparelhos conectados à mesma rede. No Windows, Criar convite. No iPad, Tenho um convite > Ler QR Code. Permita o acesso à câmera. O iPad gera automaticamente o QR da resposta. No Windows, leia a resposta pela câmera ou abra o arquivo de resposta salvo no iPad. Sem webcam, use arquivo ou código copiado em rede confiável. Não publique convites/respostas no GitHub.
+- Também é possível abrir uma foto do QR. O código técnico continua nas opções avançadas. Pareamento WebRTC sem servidor, STUN/TURN ou descoberta automática. Não há código curto de seis dígitos.
+- A transferência permanece limitada às páginas elegíveis de texto/tabelas; a revisão de conflitos e backups não mudou. Faça backups externos antes de testar. Câmeras, rede e interface em dispositivos reais ainda precisam de validação.
+
+--- Instruções anteriores (histórico) ---
+OpenBook para iPad 2.8.0 Beta 3 — GitHub Pages
+
+Faça backup. Substitua os arquivos no mesmo repositório, faça Commit e Push. Abra com internet e confirme Beta 3 e Offline preparado. Não desinstale.
+
+# OpenBook 2.8.0 Beta 3 — pareamento simplificado (prévia)
+
+- O convite técnico não fica mais exposto: o painel mostra um assistente por etapas, com QR Code e botões para copiar/salvar.
+- No outro aparelho, escolha Tenho um convite e abra o arquivo, cole o código ou leia o QR se houver leitor disponível. A resposta é criada automaticamente. No primeiro aparelho, abra/cole/leia a resposta; a conexão é iniciada automaticamente.
+- O leitor usa BarcodeDetector quando disponível. O arquivo pair-reader.js é um placeholder: jsQR 1.4.0 ainda não foi obtido. Safari/iPad pode não disponibilizar BarcodeDetector; nesse caso use os arquivos ou a área de transferência. Mesmo com QR, a resposta precisa voltar ao primeiro aparelho (câmera, arquivo ou código).
+- O pareamento continua WebRTC sem servidor externo, sem STUN/TURN. Não há código curto de 6 dígitos ou descoberta automática.
+- As regras de revisão, conflitos, backup, limites e formatos de transferência da Beta 2 não foram alteradas.
+- Gerador QR Code baseado no código MIT de Kazuhiko Arase (licença junto aos arquivos).
+- Interface, câmeras e WebRTC entre dispositivos ainda não testados fisicamente.
+
+--- Instruções anteriores (Beta 2) ---
 OpenBook para iPad 2.8.0 Beta 2 — GitHub Pages
 
 Exporte um backup no iPad. Substitua os arquivos no mesmo repositório GitHub Pages (mantenha .git e configurações existentes, inclusive CNAME se houver), faça Commit e Push. Abra o aplicativo instalado com internet e verifique OpenBook iPad 2.8.0 · Beta 2 e Offline preparado. Feche e reabra se necessário. Não desinstale o aplicativo nem limpe o armazenamento. A correção da barra de abas opaca da 2.7.0 Beta 3 foi mantida.

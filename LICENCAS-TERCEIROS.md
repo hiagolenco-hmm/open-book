@@ -29,3 +29,7 @@ Os arquivos legados foram herdados do projeto e o ZIP original não traz informa
 
 ## HTR (2.8.0 Beta 2)
 Modelo PP-OCRv6 Small HTR ONNX — Apache-2.0; ONNX Runtime Web 1.17.3 — MIT. Licenças, origem e hashes em `ocr/htr-pack/`. Antes de publicar, conferir e incluir os avisos de terceiros do runtime, ausentes no pacote npm recebido, além das pendências anteriores.
+
+* QRCode for JavaScript (Kazuhiko Arase, MIT), código vendorizado de qrcode-terminal: `pair-qr-LICENSE.txt`, junto a `pair-qr.js`.
+
+* jsQR 1.4.0 (Cosmo Wolfe e colaboradores, Apache-2.0), https://github.com/cozmo/jsQR. Biblioteca original em `pair-reader.js` e licença `pair-reader-LICENSE.txt`, no diretório do leitor. SHA-256 do pacote npm fornecido: b5299b37917a1fe7a8cab9dd5cc6b8accf82663add80abe5bf7761a921cc6602.
